@@ -262,8 +262,9 @@
         <button id="themeBtn" type="button" class="h-9 w-9 inline-flex items-center justify-center rounded-lg text-slate-600 dark:text-zinc-300 hover:bg-gold-50 dark:hover:bg-zinc-800" title="Modo oscuro" aria-label="Modo oscuro">
           <i data-lucide="moon" class="h-4 w-4"></i>
         </button>
-        <button id="resetBtn" type="button" class="h-9 w-9 inline-flex items-center justify-center rounded-lg text-slate-600 dark:text-zinc-300 hover:bg-gold-50 dark:hover:bg-zinc-800" title="Empezar de nuevo" aria-label="Empezar de nuevo">
-          <i data-lucide="rotate-ccw" class="h-4 w-4"></i>
+        <span id="saveStatus" class="hidden md:inline text-[11px] text-slate-400 dark:text-zinc-500 whitespace-nowrap" aria-live="polite"></span>
+        <button id="resetBtn" type="button" class="h-9 px-2 sm:px-2.5 inline-flex items-center gap-1.5 rounded-lg text-slate-600 dark:text-zinc-300 hover:bg-gold-50 dark:hover:bg-zinc-800" title="Limpiar datos / Nuevo registro" aria-label="Limpiar datos / Nuevo registro">
+          <i data-lucide="rotate-ccw" class="h-4 w-4"></i><span class="hidden sm:inline text-xs font-semibold">Nuevo registro</span>
         </button>
         <span class="text-xs text-slate-500 dark:text-zinc-400 whitespace-nowrap">Hecho por Mereyda Minaya Ciriaco</span>
       </div>
@@ -434,11 +435,20 @@
             <span class="text-[11px] font-bold text-gold-600 tracking-widest">PASO 2</span>
             <h2 class="font-display font-bold">Tabla de operacionalización</h2>
           </div>
-          <button id="copyOpBtn" type="button" class="btn btn-gold no-print">
-            <i data-lucide="clipboard-copy" class="h-4 w-4"></i>Copiar tabla
-          </button>
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <button id="dlOpBtn" type="button" class="btn btn-ghost" title="Descargar la tabla en Word con formato APA 7">
+              <i data-lucide="file-down" class="h-4 w-4"></i>Descargar Word
+            </button>
+            <button id="copyOpBtn" type="button" class="btn btn-gold">
+              <i data-lucide="clipboard-copy" class="h-4 w-4"></i>Copiar tabla
+            </button>
+          </div>
         </div>
         <div id="opTable" class="out overflow-x-auto"></div>
+        <div class="mt-4 no-print">
+          <label class="lbl" for="nota-op">Nota de la tabla (APA 7)</label>
+          <input id="nota-op" class="field" data-nota="op" value="Elaboración propia." placeholder="Ej. Elaboración propia. / Adaptado de …">
+        </div>
       </div>
     </section>
 
@@ -454,6 +464,9 @@
           <button id="resetMetBtn" type="button" class="btn btn-ghost" title="Volver a la sugerencia automática de Diseño, Técnica e Instrumento">
             <i data-lucide="rotate-ccw" class="h-4 w-4"></i>Restaurar sugerencia
           </button>
+          <button id="dlMatBtn" type="button" class="btn btn-ghost" title="Descargar la matriz en Word con formato APA 7 (hoja horizontal)">
+            <i data-lucide="file-down" class="h-4 w-4"></i>Descargar Word
+          </button>
           <button id="copyMatBtn" type="button" class="btn btn-gold">
             <i data-lucide="clipboard-copy" class="h-4 w-4"></i>Copiar tabla
           </button>
@@ -461,6 +474,10 @@
         </div>
         <p class="text-xs text-slate-500 dark:text-zinc-400 mb-3 no-print">Diseño, Técnica e Instrumento vienen sugeridos según el enfoque: haz clic sobre el texto subrayado para editarlo antes de copiar.</p>
         <div id="matTable" class="out overflow-x-auto"></div>
+        <div class="mt-4 no-print">
+          <label class="lbl" for="nota-mat">Nota de la tabla (APA 7)</label>
+          <input id="nota-mat" class="field" data-nota="mat" value="Elaboración propia." placeholder="Ej. Elaboración propia. / Adaptado de …">
+        </div>
       </div>
     </section>
   </main>
@@ -857,7 +874,8 @@ function estadoInicial() {
     R: null,
     tab: 'formulacion',
     defs: {},
-    met: {}
+    met: {},
+    notas: {}
   };
 }
 
@@ -1409,10 +1427,10 @@ function tablaOp(copy) {
       filas += '<tr>';
       if (di === 0) {
         const rs = v.dims.length;
-        filas += `<td rowspan="${rs}" style="${E.td('text-align:center;width:14%;' + sepVar)}">${E.fmt(nombreVar(v))}</td>`;
-        filas += `<td rowspan="${rs}" style="${E.td('text-align:center;width:30%;' + sepVar)}">${E.fmt(definicionCompleta(key))}</td>`;
+        filas += `<td rowspan="${rs}" style="${E.td('text-align:left;width:14%;' + sepVar)}">${E.fmt(nombreVar(v))}</td>`;
+        filas += `<td rowspan="${rs}" style="${E.td('text-align:left;width:30%;' + sepVar)}">${E.fmt(definicionCompleta(key))}</td>`;
       }
-      filas += `<td style="${E.td('text-align:center;width:16%;' + sepDim)}">${E.fmt(nombreVar(d))}</td>`;
+      filas += `<td style="${E.td('text-align:left;width:16%;' + sepDim)}">${E.fmt(nombreVar(d))}</td>`;
       filas += `<td style="${E.td('text-align:left;' + sepDim)}">${lista}</td>`;
       filas += '</tr>';
     });
@@ -1420,7 +1438,7 @@ function tablaOp(copy) {
   const tabla = `<table style="${E.table}"><thead><tr>` +
     ['Variables', 'Definición', 'Dimensiones', 'Ítems'].map(h => `<th style="${E.th}">${h}</th>`).join('') +
     `</tr></thead><tbody>${filas}</tbody></table>`;
-  const html = tituloTabla(1, 'Operacionalización de variables', copy) + tabla;
+  const html = tituloTabla(1, 'Operacionalización de variables', copy) + tabla + notaHTML('op', copy);
   return copy ? `<div style="${TNR_NEGRO}">${html}</div>` : html;
 }
 
@@ -1506,7 +1524,7 @@ function tablaMatriz(copy) {
   const tabla = `<table style="${E.table}"><thead><tr>` +
     ['Problemas', 'Objetivos', 'Hipótesis', 'Variables y dimensiones', 'Metodología'].map(h => `<th style="${E.th}">${h}</th>`).join('') +
     `</tr></thead><tbody>${filas}</tbody></table>`;
-  const html = tituloTabla(2, 'Matriz de consistencia', copy) + tabla;
+  const html = tituloTabla(2, 'Matriz de consistencia', copy) + tabla + notaHTML('mat', copy);
   return copy ? `<div style="${TNR_NEGRO}">${html}</div>` : html;
 }
 
@@ -1562,6 +1580,351 @@ function copiarTabla(html, msg) {
   const tmp = document.createElement('div');
   tmp.innerHTML = html;
   copiarRico(html, tmp.textContent, msg);
+}
+
+// =========================================================
+// 8C. NOTA DE TABLA (APA 7)
+// =========================================================
+const NOTA_DEF = 'Elaboración propia.';
+const notaDe = k => {
+  const n = S.notas && typeof S.notas[k] === 'string' ? S.notas[k].trim() : NOTA_DEF;
+  return n;
+};
+
+function notaHTML(k, copy) {
+  const n = notaDe(k);
+  if (!n) return '';
+  const st = copy ? TNR_NEGRO + ';' : '';
+  return `<p style="${st}margin:6pt 0 0;text-align:left"><i>Nota.</i> ${esc(n)}</p>`;
+}
+
+// =========================================================
+// 8D. EXPORTACION A WORD (.docx) EN APA 7, SIN LIBRERIAS EXTERNAS
+// =========================================================
+const escX = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+// Parrafo Word: runs = [{t, b, i}]
+function wP(runs, o = {}) {
+  const ppr = `<w:pPr><w:spacing w:before="${o.before || 0}" w:after="${o.after || 0}" w:line="${o.line || 240}" w:lineRule="auto"/>` +
+    (o.ind ? `<w:ind w:left="${o.ind.left || 0}" w:hanging="${o.ind.hanging || 0}"/>` : '') +
+    `<w:jc w:val="${o.jc || 'left'}"/></w:pPr>`;
+  const rs = (Array.isArray(runs) ? runs : [{ t: runs }]).map(r =>
+    `<w:r><w:rPr>${r.b ? '<w:b/>' : ''}${r.i ? '<w:i/>' : ''}</w:rPr><w:t xml:space="preserve">${escX(plain(r.t))}</w:t></w:r>`
+  ).join('');
+  return `<w:p>${ppr}${rs}</w:p>`;
+}
+
+// Celda Word: sin bordes verticales; vMerge para combinar Variables/Definicion
+function wTc(paras, ancho, o = {}) {
+  const bordes = o.bordeInferior
+    ? '<w:tcBorders><w:top w:val="single" w:sz="8" w:space="0" w:color="000000"/><w:bottom w:val="single" w:sz="8" w:space="0" w:color="000000"/></w:tcBorders>'
+    : '';
+  const vm = o.vMerge === 'restart' ? '<w:vMerge w:val="restart"/>' : o.vMerge === 'continue' ? '<w:vMerge/>' : '';
+  const cont = paras && paras.length ? paras.join('') : '<w:p/>';
+  return `<w:tc><w:tcPr><w:tcW w:w="${ancho}" w:type="dxa"/>${vm}${bordes}<w:vAlign w:val="${o.vAlign || 'center'}"/></w:tcPr>${cont}</w:tc>`;
+}
+
+// Tabla APA 7 estricta: linea superior, linea bajo el encabezado y linea final
+function wTabla(anchos, encabezados, filasXml) {
+  const grid = anchos.map(w => `<w:gridCol w:w="${w}"/>`).join('');
+  const head = '<w:tr><w:trPr><w:tblHeader/></w:trPr>' +
+    encabezados.map((h, i) => wTc([wP([{ t: h, b: true }], { jc: 'center' })], anchos[i], { bordeInferior: true })).join('') + '</w:tr>';
+  return `<w:tbl><w:tblPr><w:tblW w:w="${anchos.reduce((a, b) => a + b, 0)}" w:type="dxa"/>` +
+    '<w:tblBorders><w:top w:val="single" w:sz="8" w:space="0" w:color="000000"/><w:left w:val="nil"/><w:bottom w:val="single" w:sz="8" w:space="0" w:color="000000"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders>' +
+    '<w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr>' +
+    `<w:tblGrid>${grid}</w:tblGrid>${head}${filasXml}</w:tbl>`;
+}
+
+const repartir = (total, pcts) => pcts.map(p => Math.round(total * p / 100));
+
+function wordTablaOp(totalW) {
+  const W = repartir(totalW, [16, 26, 18, 40]);
+  let filas = '', dimGlobal = 0;
+  todasVars().forEach(({ v, key }) => {
+    let n = 0;
+    v.dims.forEach((d, di) => {
+      const items = itemsDimension(d, v, dimGlobal++).map(it => wP(`${++n}. ${it}`, { ind: { left: 360, hanging: 360 } }));
+      const ini = di === 0 ? 'restart' : 'continue';
+      filas += '<w:tr>' +
+        wTc(di === 0 ? [wP(nombreVar(v))] : [], W[0], { vMerge: ini }) +
+        wTc(di === 0 ? [wP(definicionCompleta(key))] : [], W[1], { vMerge: ini }) +
+        wTc([wP(nombreVar(d))], W[2]) +
+        wTc(items, W[3]) + '</w:tr>';
+    });
+  });
+  return wTabla(W, ['Variables', 'Definición', 'Dimensiones', 'Ítems'], filas);
+}
+
+function wordTablaMatriz(totalW) {
+  const W = repartir(totalW, [19, 19, 19, 21, 22]);
+  const R = S.R;
+  const n = Math.max(R.pe.length, R.oe.length, R.he.length);
+  const varsP = [];
+  todasVars().forEach(({ v, rol }, i) => {
+    varsP.push(wP([{ t: rol + ':', b: true }, { t: ' ' + nombreVar(v) }], { before: i > 0 ? 160 : 0 }));
+    varsP.push(wP('Dimensiones:', { ind: { left: 240 } }));
+    v.dims.forEach(d => varsP.push(wP(`•  ${nombreVar(d)}`, { ind: { left: 480, hanging: 240 } })));
+  });
+  const metP = metodologia().map(([k, val], i) => wP([{ t: k + ':', b: true }, { t: ' ' + val }], { before: i > 0 ? 80 : 0 }));
+  const gen = (t, x) => [wP([{ t, b: true }]), wP(x)];
+  let filas = '<w:tr>' +
+    wTc(gen('Problema general:', R.pg), W[0], { vAlign: 'top' }) +
+    wTc(gen('Objetivo general:', R.og), W[1], { vAlign: 'top' }) +
+    wTc(gen('Hipótesis general:', R.hg), W[2], { vAlign: 'top' }) +
+    wTc(varsP, W[3], { vMerge: 'restart', vAlign: 'top' }) +
+    wTc(metP, W[4], { vMerge: 'restart', vAlign: 'top' }) + '</w:tr>';
+  const arr = { PE: R.pe, OE: R.oe, HE: R.he };
+  const esp = (tit, pre, i) => (i === 0 ? [wP([{ t: tit, b: true }], { before: 120 })] : [])
+    .concat([wP([{ t: `${pre}${i + 1}:`, b: true }, { t: ' ' + (arr[pre][i] || '') }], { before: i > 0 ? 120 : 0 })]);
+  for (let i = 0; i < Math.max(n, 1); i++) {
+    filas += '<w:tr>' +
+      wTc(n ? esp('Problemas específicos:', 'PE', i) : [], W[0], { vAlign: 'top' }) +
+      wTc(n ? esp('Objetivos específicos:', 'OE', i) : [], W[1], { vAlign: 'top' }) +
+      wTc(n ? esp('Hipótesis específicas:', 'HE', i) : [], W[2], { vAlign: 'top' }) +
+      wTc([], W[3], { vMerge: 'continue', vAlign: 'top' }) +
+      wTc([], W[4], { vMerge: 'continue', vAlign: 'top' }) + '</w:tr>';
+  }
+  return wTabla(W, ['Problemas', 'Objetivos', 'Hipótesis', 'Variables y dimensiones', 'Metodología'], filas);
+}
+
+function docxDocumentoXml(num, titulo, tablaXml, nota, horizontal) {
+  // A4; margenes de 2.54 cm
+  const pw = horizontal ? 16838 : 11906, ph = horizontal ? 11906 : 16838;
+  const cuerpo =
+    wP([{ t: `Tabla ${num}`, b: true }], { line: 480 }) +
+    wP([{ t: titulo, i: true }], { line: 480 }) +
+    tablaXml +
+    (nota ? wP([{ t: 'Nota.', i: true }, { t: ' ' + nota }], { before: 120, line: 480 }) : '');
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + cuerpo +
+    `<w:sectPr><w:pgSz w:w="${pw}" w:h="${ph}"${horizontal ? ' w:orient="landscape"' : ''}/>` +
+    '<w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr>' +
+    '</w:body></w:document>';
+}
+
+const DOCX_PARTES = {
+  '[Content_Types].xml': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>',
+  '_rels/.rels': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
+  'word/_rels/document.xml.rels': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
+  'word/styles.xml': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="Times New Roman" w:cs="Times New Roman"/><w:color w:val="000000"/><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="es-PE"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style><w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>'
+};
+
+// ZIP sin compresion (metodo "store"): suficiente y valido para .docx
+const CRC_TABLA = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32(u8) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < u8.length; i++) c = CRC_TABLA[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+function zipStore(archivos) {
+  const enc = new TextEncoder();
+  const locales = [], centrales = [];
+  let offset = 0;
+  archivos.forEach(({ nombre, datos }) => {
+    const nb = enc.encode(nombre);
+    const d = typeof datos === 'string' ? enc.encode(datos) : datos;
+    const crc = crc32(d);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true);
+    lh.setUint16(8, 0, true); lh.setUint16(10, 0, true); lh.setUint16(12, 33, true);
+    lh.setUint32(14, crc, true); lh.setUint32(18, d.length, true); lh.setUint32(22, d.length, true);
+    lh.setUint16(26, nb.length, true); lh.setUint16(28, 0, true);
+    locales.push(new Uint8Array(lh.buffer), nb, d);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+    ch.setUint16(10, 0, true); ch.setUint16(12, 0, true); ch.setUint16(14, 33, true);
+    ch.setUint32(16, crc, true); ch.setUint32(20, d.length, true); ch.setUint32(24, d.length, true);
+    ch.setUint16(28, nb.length, true); ch.setUint32(42, offset, true);
+    centrales.push(new Uint8Array(ch.buffer), nb);
+    offset += 30 + nb.length + d.length;
+  });
+  const tamCentral = centrales.reduce((a, b) => a + b.length, 0);
+  const fin = new DataView(new ArrayBuffer(22));
+  fin.setUint32(0, 0x06054b50, true);
+  fin.setUint16(8, archivos.length, true); fin.setUint16(10, archivos.length, true);
+  fin.setUint32(12, tamCentral, true); fin.setUint32(16, offset, true);
+  return new Blob([...locales, ...centrales, new Uint8Array(fin.buffer)], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+}
+
+function crearDocx(cual) {
+  const horizontal = cual === 'mat';
+  const ancho = (horizontal ? 16838 : 11906) - 2880;
+  const xml = cual === 'op'
+    ? docxDocumentoXml(1, 'Operacionalización de variables', wordTablaOp(ancho), notaDe('op'), false)
+    : docxDocumentoXml(2, 'Matriz de consistencia', wordTablaMatriz(ancho), notaDe('mat'), true);
+  const partes = Object.entries(DOCX_PARTES).map(([nombre, datos]) => ({ nombre, datos }));
+  partes.push({ nombre: 'word/document.xml', datos: xml });
+  return zipStore(partes);
+}
+
+// Descarga: usa la capacidad de descargas de Claude si existe; si no, descarga normal del navegador
+let DESCARGAS = null;
+try {
+  if (window.claude && typeof window.claude.use === 'function') {
+    window.claude.use('downloads').then(x => { DESCARGAS = x; }).catch(() => {});
+  }
+} catch (_) {}
+
+async function descargarDocx(cual) {
+  if (cual === 'mat' && !S.R) {
+    modal('Matriz incompleta', 'Primero elige un autor en «Planteamiento» para generar problemas, objetivos e hipótesis.', 'alert');
+    return;
+  }
+  const nombre = cual === 'op' ? 'operacionalizacion-variables.docx' : 'matriz-consistencia.docx';
+  let blob;
+  try {
+    blob = crearDocx(cual);
+  } catch (err) {
+    modal('Error al exportar', 'No se pudo generar el documento Word. Usa «Copiar tabla» y pégala en Word.', 'alert');
+    return;
+  }
+  if (window.claude && typeof window.claude.use === 'function') {
+    if (!DESCARGAS) {
+      try { DESCARGAS = await window.claude.use('downloads'); } catch (_) { DESCARGAS = null; }
+    }
+    if (!DESCARGAS) {
+      modal('Descarga no disponible', 'En esta vista no se pueden descargar archivos. Usa «Copiar tabla» y pégala en Word.', 'alert');
+      return;
+    }
+    try {
+      await DESCARGAS.save({ filename: nombre, data: blob });
+      toast('Documento Word (.docx) descargado');
+    } catch (err) {
+      if (err && err.code === 'declined') return;
+      if (err && err.code === 'rate_limited') { toast('Espera un momento e inténtalo de nuevo'); return; }
+      modal('Descarga no disponible', 'No se pudo guardar el archivo aquí. Usa «Copiar tabla» y pégala en Word.', 'alert');
+    }
+    return;
+  }
+  try {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = nombre;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    toast('Documento Word (.docx) descargado');
+  } catch (_) {
+    modal('Error al exportar', 'No se pudo descargar el archivo. Usa «Copiar tabla» y pégala en Word.', 'alert');
+  }
+}
+
+// =========================================================
+// 8E. AUTOGUARDADO CON localStorage + JSON
+// =========================================================
+const LS_KEY = 'asistenteUNASAM:proyecto:v1';
+const CAMPOS_CTX = ['orgTipo', 'org', 'pob', 'lugar', 'anio'];
+let temporizadorGuardado = null;
+
+function datosParaGuardar() {
+  const { enfoque, alcance, estructura, dir, mediadora, verboTit, verboMulti, preds, target, med, autor, tab, defs, met, notas } = S;
+  const campos = {};
+  CAMPOS_CTX.forEach(id => { campos[id] = $(id) ? $(id).value : ''; });
+  return { version: 1, guardado: new Date().toISOString(), estado: { enfoque, alcance, estructura, dir, mediadora, verboTit, verboMulti, preds, target, med, autor, tab, defs, met, notas }, campos };
+}
+
+function guardarAhora() {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify(datosParaGuardar()));
+    const el = $('saveStatus');
+    if (el) {
+      const h = new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+      el.textContent = `Guardado automáticamente · ${h}`;
+    }
+  } catch (_) {
+    const el = $('saveStatus');
+    if (el) el.textContent = 'Sin autoguardado en este navegador';
+  }
+}
+
+function programarGuardado() {
+  clearTimeout(temporizadorGuardado);
+  temporizadorGuardado = setTimeout(guardarAhora, 400);
+}
+
+function normalizarVar(v, ph) {
+  const base = nuevaVar(ph);
+  if (!v || typeof v !== 'object') return base;
+  const dims = Array.isArray(v.dims) && v.dims.length
+    ? v.dims.map((d, i) => ({ ...nuevaDim(i + 1), ...(d && typeof d === 'object' ? d : {}), name: String((d && d.name) || '') }))
+    : base.dims;
+  return { ...base, ...v, name: String(v.name || ''), art: v.art || guessArt(v.name || ''), dims };
+}
+
+// Lee localStorage y restaura todo lo que el usuario habia ingresado
+function restaurarGuardado() {
+  let data = null;
+  try {
+    data = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+  } catch (_) {
+    data = null;
+  }
+  if (!data || typeof data !== 'object' || !data.estado) return false;
+  const e = data.estado;
+  const base = estadoInicial();
+  S = {
+    ...base,
+    enfoque: 'cuanti',
+    alcance: e.alcance === 'expl' ? 'expl' : 'corr',
+    estructura: e.estructura === 'multi' ? 'multi' : 'bi',
+    dir: e.dir === 'neg' ? 'neg' : 'pos',
+    mediadora: !!e.mediadora,
+    verboTit: e.verboTit || base.verboTit,
+    verboMulti: e.verboMulti || base.verboMulti,
+    preds: Array.isArray(e.preds) && e.preds.length ? e.preds.map((p, i) => normalizarVar(p, 'variable ' + (i + 1))) : base.preds,
+    target: normalizarVar(e.target, 'variable 2'),
+    med: normalizarVar(e.med, 'variable mediadora'),
+    autor: e.autor && AUTORES[e.autor] ? e.autor : null,
+    tab: ['formulacion', 'operacionalizacion', 'matriz'].includes(e.tab) ? e.tab : 'formulacion',
+    defs: e.defs && typeof e.defs === 'object' ? e.defs : {},
+    met: e.met && typeof e.met === 'object' ? e.met : {},
+    notas: e.notas && typeof e.notas === 'object' ? e.notas : {}
+  };
+  if (S.estructura === 'bi') S.preds = S.preds.slice(0, 1);
+  else while (S.preds.length < 2) S.preds.push(nuevaVar('variable'));
+  const campos = data.campos || {};
+  CAMPOS_CTX.forEach(id => { if ($(id) && typeof campos[id] === 'string') $(id).value = campos[id]; });
+  if ($('orgTipo') && !$('orgTipo').value) $('orgTipo').value = 'auto';
+  setSeg('segEnfoque', 'cuanti');
+  setSeg('segAlcance', S.alcance);
+  setSeg('segEstructura', S.estructura);
+  if ($('saveStatus') && data.guardado) {
+    const f = new Date(data.guardado);
+    if (!isNaN(f)) $('saveStatus').textContent = `Datos restaurados · ${f.toLocaleString('es-PE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}`;
+  }
+  return true;
+}
+
+// Despues de restaurar: vuelve a generar resultados si ya se habia elegido autor
+function reconstruirResultados() {
+  if (S.autor && datosCompletos()) {
+    S.R = generar(S.autor);
+    renderAutores();
+    renderOut();
+    $('resultsCard').classList.remove('hidden');
+  } else {
+    S.autor = null;
+    S.R = null;
+  }
+}
+
+function sincronizarNotas() {
+  ['op', 'mat'].forEach(k => {
+    const el = $('nota-' + k);
+    if (el) el.value = S.notas && typeof S.notas[k] === 'string' ? S.notas[k] : NOTA_DEF;
+  });
 }
 
 // =========================================================
@@ -1650,14 +2013,18 @@ function setSeg(id, val) {
 }
 
 function reiniciar() {
-  modal('¿Empezar de nuevo?', 'Se borrarán las variables, el contexto y los resultados.', 'info', [
+  modal('¿Limpiar datos y empezar un nuevo registro?', 'Se borrarán las variables, el contexto, los resultados, las definiciones y los datos guardados en este navegador. Esta acción no se puede deshacer.', 'info', [
     { t: 'Cancelar', c: 'btn btn-ghost', f: closeModal },
     {
-      t: 'Sí, empezar de nuevo',
+      t: 'Sí, limpiar datos',
       c: 'btn btn-gold',
       f: () => {
         closeModal();
+        clearTimeout(temporizadorGuardado);
+        try { localStorage.removeItem(LS_KEY); } catch (_) {}
         S = estadoInicial();
+        sincronizarNotas();
+        if ($('saveStatus')) $('saveStatus').textContent = 'Nuevo registro';
         $('orgTipo').value = 'auto';
         ['org', 'pob', 'lugar', 'anio'].forEach(i => { $(i).value = ''; });
         ['segEnfoque', 'segAlcance', 'segEstructura'].forEach((id, i) => setSeg(id, ['cuanti', 'corr', 'bi'][i]));
@@ -1686,6 +2053,11 @@ document.addEventListener('input', e => {
     S.defs[k] = S.defs[k] || {};
     S.defs[k][t.dataset.deff] = t.value;
     if (t.dataset.deff === 'cita' && $('citaPrev-' + k)) $('citaPrev-' + k).textContent = citaApa(t.value) || '—';
+    renderTablas();
+    return;
+  }
+  if (t.dataset && t.dataset.nota) {
+    S.notas[t.dataset.nota] = t.value;
     renderTablas();
     return;
   }
@@ -1731,6 +2103,14 @@ document.addEventListener('click', e => {
     S.met = {};
     renderTablas();
     toast('Sugerencia de metodología restaurada');
+    return;
+  }
+  if (b.id === 'dlOpBtn') {
+    descargarDocx('op');
+    return;
+  }
+  if (b.id === 'dlMatBtn') {
+    descargarDocx('mat');
     return;
   }
   if (b.id === 'copyOpBtn') {
@@ -1841,9 +2221,17 @@ try {
   if (localStorage.getItem('tema') === 'dark') document.documentElement.classList.add('dark');
 } catch (_) {}
 
+// Autoguardado: cualquier cambio (escritura, selects, botones, tablas) se guarda en localStorage
+['input', 'change', 'click', 'focusout'].forEach(ev => document.addEventListener(ev, programarGuardado));
+window.addEventListener('pagehide', guardarAhora);
+
+const habiaDatos = restaurarGuardado();
+sincronizarNotas();
 renderAutores();
 renderVars();
+if (habiaDatos) reconstruirResultados();
 refresh();
+irTab(S.tab || 'formulacion');
 icons();
 </script>
 </body>
